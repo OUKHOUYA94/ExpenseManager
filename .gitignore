@@ -1,0 +1,28 @@
+# Compiled class files
+target/
+
+# IDE files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+nbproject/private/
+nbproject/build/
+nbproject/dist/
+build/
+dist/
+nbbuild/
+nbdist/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated files
+generate_pptx.py
+run_output.txt
+presentation/screens/
+
+# Maven
+*.log

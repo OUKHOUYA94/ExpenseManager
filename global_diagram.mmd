@@ -1,0 +1,74 @@
+﻿flowchart LR
+    %% Entry point
+    Main["app.Main"] -->|"DBConnection.connect()"| DBConn["util.DBConnection"]
+    Main --> Login["ui.login"]
+
+    %% UI Layer
+    subgraph UI["UI (Swing)"]
+      Login
+      CreateAccount["ui.CreateAccount"]
+      Dashboard["ui.Dashboard"]
+      CatUI["ui.CreateCategories"]
+      AddOp["ui.AjouterOperation"]
+      ModOp["ui.Modifier"]
+    end
+
+    Login -->|"Creer compte"| CreateAccount
+    Login -->|"Login OK"| Dashboard
+    Dashboard -->|"Gerer categories"| CatUI
+    Dashboard -->|"Ajouter operation"| AddOp
+    Dashboard -->|"Modifier operation"| ModOp
+
+    %% DAO Layer
+    subgraph DAO["DAO"]
+      UserDAO["dao.UserDAO"]
+      CatDAO["dao.CategorieDAO"]
+      OpDAO["dao.OperationDAO"]
+    end
+
+    Login --> UserDAO
+    CreateAccount --> UserDAO
+    Dashboard --> OpDAO
+    Dashboard --> CatDAO
+    CatUI --> CatDAO
+    AddOp --> CatDAO
+    AddOp --> OpDAO
+    ModOp --> CatDAO
+    ModOp --> OpDAO
+
+    UserDAO --> DBConn
+    CatDAO --> DBConn
+    OpDAO --> DBConn
+
+    %% Model Layer
+    subgraph MODEL["Model"]
+      User["model.User"]
+      Categorie["model.Categorie"]
+      Operation["model.Operation"]
+      OpTM["model.OperationTableModel"]
+      CatTM["model.CategorieTableModel"]
+    end
+
+    UserDAO --> User
+    CatDAO --> Categorie
+    OpDAO --> Operation
+    Dashboard --> OpTM
+    CatUI --> CatTM
+    OpTM --> Operation
+    CatTM --> Categorie
+
+    %% Database
+    subgraph DB["MySQL: expense_manager"]
+      TUsers[("users")]
+      TCategories[("categories")]
+      TOps[("operations")]
+    end
+
+    UserDAO --> TUsers
+    CatDAO --> TCategories
+    OpDAO --> TOps
+    OpDAO -. JOIN .-> TCategories
+
+    TUsers -->|"1..n"| TCategories
+    TUsers -->|"1..n"| TOps
+    TCategories -->|"1..n"| TOps
